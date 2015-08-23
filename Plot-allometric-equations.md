@@ -17,6 +17,7 @@ filenames <- paste0(directory, list.files(directory, pattern = "data_CWC_20"))
 dat <- lapply(filenames, read.delim) 
 ```
 
+
 **Plot data**
 
 By default, data are saved as a .png file in your working directory. If the `save` argument is `FALSE`, the plot will just be shown in R.
@@ -32,6 +33,9 @@ plotAllom(dat[[2]], save = "FALSE")
 plotAllom(dat[[2]])
 ```
 
+![plot?](https://github.com/troyhill/images/blob/master/Allom-May-14_both.png "May 2014 data")
+
+
 
  The `site` argument can limit the amount of data plotted. This argument can be "all", "TB", or "LUM". By default, only LUMCON sites are plotted.
 
@@ -44,3 +48,5 @@ plotAllom(dat[[2]], type = "Live", site = "all")
 # the file saved to the working directory was overwritten. To avoid this,
 # one option is to change the working directory between batches of plots.
 ```
+
+![plot?](https://github.com/troyhill/images/blob/master/Allom-May-14_live.png "May 2014 data")

@@ -8,7 +8,7 @@ ___
 
 **Load data**
 
-This code creates plots for data from single month time periods. First, load some data:
+The first step is to load some data:
 
 ``` R
 # data from individual months are located in `directory` folder

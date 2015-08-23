@@ -71,8 +71,8 @@ LUM.data[[2]]
 ```
 
 
-**Calculate seasonal parameters**
 
+###Seasonal, plot-scale allometry
 
 First, load data for the months you want to aggregate:
 
@@ -117,4 +117,40 @@ allomParams.TB <- batch(inputList = dat, fun = getAllometryParams, sitesIncluded
 allomParams.TB # and it is!
 ```
 
+
+
+
+
+###Seasonal, site-scale allometry
+
+``` R
+# get seasonal parameters for LUMCON marsh, pooling all plots
+LUM.seasonal <- getAllometryParams(dataset = summerAllom[[2]], 
+  sitesIncluded = "LUM", combinePlots = "TRUE")
+
+
+# regional allometry (pooling LUM and TB plots (unweighted))
+getAllometryParams(dataset = summerAllom[[2]], sitesIncluded = "all", combinePlots = "TRUE")
+
+
+### verify the data
+data <- summerAllom[[2]]
+siteName <- 'LUM'
+x          <- data$hgt[data$type %in% c("Live", "LIVE", "live") & 
+                (rownames(data) %in% grep(siteName, data$site))]
+y          <- data$mass[data$type %in% c("Live", "LIVE", "live") & 
+                (rownames(data) %in% grep(siteName, data$site))]
+coefs      <- coef(model <- nls(y ~ I(a * exp(b * x)), 
+                start = list(a = 0.1, b = 0.1)))
+predicted           <- coefs[1] * exp(coefs[2] * x)
+squared_error       <- (predicted - y)^2
+
+coefs[1] # coef.live
+coefs[2] # exp.live 
+sum(squared_error, na.rm = T) # MSE.live
+sqrt(1 - (deviance(model)  / sum((y[!is.na(y)] - mean(y, na.rm = T))^2))) # r.live 
+
+# Those data should match values in LUM.seasonal
+LUM.seasonal 
+```
 

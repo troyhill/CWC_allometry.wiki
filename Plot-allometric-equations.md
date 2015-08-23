@@ -49,4 +49,4 @@ plotAllom(dat[[2]], type = "Live", site = "all")
 # one option is to change the working directory between batches of plots.
 ```
 
-![plot?](https://github.com/troyhill/images/blob/master/Allom-May-14_live.png "May 2014 data")
+![plot?](https://github.com/troyhill/images/blob/master/Allom-May-14_allSites.png "May 2014 data")

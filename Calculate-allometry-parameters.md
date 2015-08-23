@@ -8,6 +8,7 @@ ___
 
 ###Monthly, plot-scale allometry
 
+
 **Load data**
 
 ``` R
@@ -17,7 +18,9 @@ filenames <- paste0(directory, list.files(directory, pattern = "data_CWC_20"))
 dat <- lapply(filenames, read.delim) 
 ```
 
+
 **Calculate monthly parameters**
+
 ``` R
 # a single month, all plots
 getAllometryParams(dataset = dat[[1]])
@@ -34,13 +37,18 @@ allomParams <- batch(inputList = dat, fun = getAllometryParams)
 allomParams
 ```
 
-The `sitesIncluded` argument is used to specify a site ("LUM", "TB", or "all" by default) to focus on
+
+The `sitesIncluded` argument is used to specify a site ("LUM", "TB", or "all") to focus on:
+
+
 ``` R
 allomParams.LUM <- batch(inputList = dat, fun = getAllometryParams, sitesIncluded = "LUM")
 allomParams.LUM
 ```
 
+
 If no data is available for a site, a note to that effect is printed to the console, and the dataset produced has NA's in place of data:
+
 
 ``` R
 getAllometryParams(dataset = dat[[1]], sitesIncluded = "TB")
@@ -62,30 +70,51 @@ LUM.data[[1]]
 LUM.data[[2]]
 ```
 
+
 **Calculate seasonal parameters**
 
+
+First, load data for the months you want to aggregate:
+
 ``` R
-# get some data from NOAA
-data <- noaa(station = "The Battery", 
-             begindate = 20150101, enddate = 20150531, 
-             interval = "6 minute", datum = "NAVD")
-
-# extract high and low tides
-batt.HL <- HL(level = data[, 2], time = data[, 1])
-
-# find MHW for the period of interest
-MHW <- mean(batt.HL$level[batt.HL$tide == "H"])
-
-
-
-
-# show how flooding frequency changes with elevation
-elevs     <- data.frame(elev = seq(from = 0, to = 1.5, by = 0.005))
-elevs$frq <- fld.frq(z = elevs$elev, 
-                     ht = batt.HL[batt.HL$tide == "H", "level"])
-
-plot(elevs, pch = 19, cex = 0.6, las = 1,
-     ylab = "flooding frequency (% of tides)",
-     xlab = "elevation")
-
+summerList_2014 <- paste0(directory, list.files(directory, pattern = "2014_06|2014_07|2014_08"))
+summerDat <- lapply(summerList_2014, read.delim)
 ```
+
+Then, combine the datasets using `getAllometryParams()` and the `returnData` argument. Data can't easily be aggregated outside of this approach because data differ in the number and name of columns.
+
+``` R
+for (i in 1:length(summerDat)) {
+  # the "[2]" indicates that you're ignoring the parameters and just returning 
+  # a combined dataset  
+  tempData <- getAllometryParams(dataset = summerDat[[i]], sitesIncluded = "all", returnData = "TRUE")[[2]]
+  if (i == 1) {
+    combinedData <- tempData
+  } else {
+    combinedData <- rbind(combinedData, tempData)
+  }
+}
+
+head(combinedData)
+```
+
+Now, running `getAllometryParams()` over that new, combined dataset will return seasonal allometry parameters.
+
+``` R
+summerAllom <- getAllometryParams(dataset = combinedData, returnData = "TRUE")
+
+# seasonal allometry parameters on the plot-scale 
+summerAllom[[1]]
+
+# always a good idea to verify the data:
+# these should be identical to the rows in summerAllom[[1]] (above)
+getAllometryParams(dataset = summerAllom[[2]], sitesIncluded = "LUM")
+
+# this should be identical to un-aggregated Aug-14 data (only August data exists for TB) 
+getAllometryParams(dataset = summerAllom[[2]], sitesIncluded = "TB") 
+
+allomParams.TB <- batch(inputList = dat, fun = getAllometryParams, sitesIncluded = "TB")
+allomParams.TB # and it is!
+```
+
+

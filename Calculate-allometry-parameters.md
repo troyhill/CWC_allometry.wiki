@@ -135,11 +135,6 @@ LUM.seasonal <- getAllometryParams(dataset = summerAllom[[2]],
   sitesIncluded = "LUM", combinePlots = "TRUE")
 
 
-# regional allometry (pooling LUM and TB plots (unweighted))
-getAllometryParams(dataset = summerAllom[[2]], 
-  sitesIncluded = "all", combinePlots = "TRUE")
-
-
 ### verify the data
 data <- summerAllom[[2]]
 siteName <- 'LUM'
@@ -164,3 +159,14 @@ sqrt(1 - (deviance(model)  / sum((y[!is.na(y)] - mean(y, na.rm = T))^2)))
 LUM.seasonal 
 ```
 
+
+
+###Seasonal, region-wide allometry
+
+At this point it is straightforward to parameterize an allometric model using data from both marshes (pooling all plots):
+
+``` R
+# regional allometry (unweighted pooling of LUM and TB plots)
+getAllometryParams(dataset = summerAllom[[2]], 
+  sitesIncluded = "all", combinePlots = "TRUE")
+```

@@ -1,9 +1,12 @@
 This section uses `getAllometryParams()` and `batch()` to calculate allometry parameters at multiple spatial (plot, site, region) and temporal (monthly, seasonally) scales.
 
 This code assumes you have the data files saved as tab-delimited text files in a single directory. If that's not the case, modify the first few lines accordingly. 
+
 ___
 
-###Monthly, plot-scale allometry parameters
+
+
+###Monthly, plot-scale allometry
 
 **Load data**
 
@@ -14,21 +17,27 @@ filenames <- paste0(directory, list.files(directory, pattern = "data_CWC_20"))
 dat <- lapply(filenames, read.delim) 
 ```
 
-**Calculate parameters**
+**Calculate monthly parameters**
 ``` R
 # a single month, all plots
 getAllometryParams(dataset = dat[[1]])
 
-# [1] "no plots from TB were found on Apr-14. Try `all`."
-#   monthYear month year site plot coef.live exp.live MSE.live r.live coef.dead exp.dead MSE.dead r.dead
-# 1    Apr-14     4 2014   NA   NA        NA       NA       NA     NA        NA       NA       NA     NA
+#  monthYear month year site plot  coef.live   exp.live MSE.live    r.live coef.dead   exp.dead MSE.dead    r.dead
+# 1    Apr-14     4 2014  LUM LUM1 0.26887352 0.03582365 3.012828 0.9521768 0.3334421 0.03489042 2.938267 0.9904130
+# 2    Apr-14     4 2014  LUM LUM2 0.09204442 0.04617278 1.149027 0.9446909 0.3057352 0.02916562 2.123903 0.6493111
+```
 
-# use `batch()` to get data for all months (and all plots, in this example)
+To estimate parameters for all months (and all plots, in this example), use `batch()`:
+
+``` R
 allomParams <- batch(inputList = dat, fun = getAllometryParams)
+allomParams
+```
 
-# or use the `sitesIncluded` argument to specify a site to focus on
-allomParams <- batch(inputList = dat, fun = getAllometryParams, sitesIncluded = "LUM")
-
+The `sitesIncluded` argument is used to specify a site ("LUM", "TB", or "all" by default) to focus on
+``` R
+allomParams.LUM <- batch(inputList = dat, fun = getAllometryParams, sitesIncluded = "LUM")
+allomParams.LUM
 ```
 
 If no data is available for a site, a note to that effect is printed to the console, and the dataset produced has NA's in place of data:
@@ -36,12 +45,24 @@ If no data is available for a site, a note to that effect is printed to the cons
 ``` R
 getAllometryParams(dataset = dat[[1]], sitesIncluded = "TB")
 
+# [1] "no plots from TB were found on Apr-14. Try `all`."
+#   monthYear month year site plot coef.live exp.live MSE.live r.live coef.dead exp.dead MSE.dead r.dead
+# 1    Apr-14     4 2014   NA   NA        NA       NA       NA     NA        NA       NA       NA     NA
 ```
 
-**Output**
+The `returnData` argument optionally returns a dataset including data from all of the months processed. If `returnData = 'TRUE'`, a list is returned instead of a dataframe. The first element of the list contains the allometry parameters. The second element is the combined dataset.
 
+``` R
+LUM.data <- getAllometryParams(dataset = dat[[3]], sitesIncluded = "LUM", returnData = "TRUE")
 
-**Example**
+# allometry parameters are in first element
+LUM.data[[1]]
+
+# data is in second list element
+LUM.data[[2]]
+```
+
+**Calculate seasonal parameters**
 
 ``` R
 # get some data from NOAA

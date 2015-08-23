@@ -20,7 +20,7 @@ dat <- lapply(filenames, read.delim)
 
 **Plot data**
 
-By default, data are saved as a .png file in your working directory. If the `save` argument is `FALSE`, the plot will just be shown in R.
+By default, graphs are saved as a .png file in your working directory. If the `save` argument is `FALSE`, the plot will just be shown in R.
 
 ``` R 
 # find the working directory

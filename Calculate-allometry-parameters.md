@@ -25,9 +25,9 @@ dat <- lapply(filenames, read.delim)
 # a single month, all plots
 getAllometryParams(dataset = dat[[1]])
 
-#  monthYear month year site plot  coef.live   exp.live MSE.live    r.live coef.dead   exp.dead MSE.dead    r.dead
-# 1    Apr-14     4 2014  LUM LUM1 0.26887352 0.03582365 3.012828 0.9521768 0.3334421 0.03489042 2.938267 0.9904130
-# 2    Apr-14     4 2014  LUM LUM2 0.09204442 0.04617278 1.149027 0.9446909 0.3057352 0.02916562 2.123903 0.6493111
+#  monthYear month year site plot  coef.live   exp.live MSE.live ...
+# 1    Apr-14     4 2014  LUM LUM1 0.26887352 0.03582365 3.012828 ...
+# 2    Apr-14     4 2014  LUM LUM2 0.09204442 0.04617278 1.149027 ...
 ```
 
 To estimate parameters for all months (and all plots, in this example), use `batch()`:
@@ -42,7 +42,8 @@ The `sitesIncluded` argument is used to specify a site ("LUM", "TB", or "all") t
 
 
 ``` R
-allomParams.LUM <- batch(inputList = dat, fun = getAllometryParams, sitesIncluded = "LUM")
+allomParams.LUM <- batch(inputList = dat, fun = getAllometryParams, 
+                     sitesIncluded = "LUM")
 allomParams.LUM
 ```
 
@@ -54,14 +55,15 @@ If no data is available for a site, a note to that effect is printed to the cons
 getAllometryParams(dataset = dat[[1]], sitesIncluded = "TB")
 
 # [1] "no plots from TB were found on Apr-14. Try `all`."
-#   monthYear month year site plot coef.live exp.live MSE.live r.live coef.dead exp.dead MSE.dead r.dead
-# 1    Apr-14     4 2014   NA   NA        NA       NA       NA     NA        NA       NA       NA     NA
+#   monthYear month year site plot coef.live exp.live MSE.live r.live coef.dead ...
+# 1    Apr-14     4 2014   NA   NA        NA       NA       NA     NA        NA  ...
 ```
 
 The `returnData` argument optionally returns a dataset including data from all of the months processed. If `returnData = 'TRUE'`, a list is returned instead of a dataframe. The first element of the list contains the allometry parameters. The second element is the combined dataset.
 
 ``` R
-LUM.data <- getAllometryParams(dataset = dat[[3]], sitesIncluded = "LUM", returnData = "TRUE")
+LUM.data <- getAllometryParams(dataset = dat[[3]], sitesIncluded = "LUM", 
+               returnData = "TRUE")
 
 # allometry parameters are in first element
 LUM.data[[1]]
@@ -77,7 +79,8 @@ LUM.data[[2]]
 First, load data for the months you want to aggregate:
 
 ``` R
-summerList_2014 <- paste0(directory, list.files(directory, pattern = "2014_06|2014_07|2014_08"))
+summerList_2014 <- paste0(directory, list.files(directory, 
+                     pattern = "2014_06|2014_07|2014_08"))
 summerDat <- lapply(summerList_2014, read.delim)
 ```
 
@@ -87,7 +90,8 @@ Then, combine the datasets using `getAllometryParams()` and the `returnData` arg
 for (i in 1:length(summerDat)) {
   # the "[2]" indicates that you're ignoring the parameters and just returning 
   # a combined dataset  
-  tempData <- getAllometryParams(dataset = summerDat[[i]], sitesIncluded = "all", returnData = "TRUE")[[2]]
+  tempData <- getAllometryParams(dataset = summerDat[[i]], 
+                sitesIncluded = "all", returnData = "TRUE")[[2]]
   if (i == 1) {
     combinedData <- tempData
   } else {
@@ -110,10 +114,12 @@ summerAllom[[1]]
 # these should be identical to the rows in summerAllom[[1]] (above)
 getAllometryParams(dataset = summerAllom[[2]], sitesIncluded = "LUM")
 
-# this should be identical to un-aggregated Aug-14 data (only August data exists for TB) 
+# this should be identical to un-aggregated Aug-14 data, because
+# TB only has August data for 2014
 getAllometryParams(dataset = summerAllom[[2]], sitesIncluded = "TB") 
 
-allomParams.TB <- batch(inputList = dat, fun = getAllometryParams, sitesIncluded = "TB")
+allomParams.TB <- batch(inputList = dat, fun = getAllometryParams, 
+                    sitesIncluded = "TB")
 allomParams.TB # and it is!
 ```
 
@@ -130,7 +136,8 @@ LUM.seasonal <- getAllometryParams(dataset = summerAllom[[2]],
 
 
 # regional allometry (pooling LUM and TB plots (unweighted))
-getAllometryParams(dataset = summerAllom[[2]], sitesIncluded = "all", combinePlots = "TRUE")
+getAllometryParams(dataset = summerAllom[[2]], 
+  sitesIncluded = "all", combinePlots = "TRUE")
 
 
 ### verify the data
@@ -145,10 +152,13 @@ coefs      <- coef(model <- nls(y ~ I(a * exp(b * x)),
 predicted           <- coefs[1] * exp(coefs[2] * x)
 squared_error       <- (predicted - y)^2
 
-coefs[1] # coef.live
-coefs[2] # exp.live 
-sum(squared_error, na.rm = T) # MSE.live
-sqrt(1 - (deviance(model)  / sum((y[!is.na(y)] - mean(y, na.rm = T))^2))) # r.live 
+# coef.live
+coefs[1] 
+# exp.live 
+coefs[2] # MSE.live
+sum(squared_error, na.rm = T)
+# r.live 
+sqrt(1 - (deviance(model)  / sum((y[!is.na(y)] - mean(y, na.rm = T))^2))) 
 
 # Those data should match values in LUM.seasonal
 LUM.seasonal 
